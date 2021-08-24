@@ -1,5 +1,5 @@
 # Tooling
----
+
 Várias ferramentas foram utilizadas para garantir padrões de código e de versionamento no projeto.
 
 **TL;DR**: As ferramentas utilizadas foram:
@@ -17,7 +17,7 @@ Várias ferramentas foram utilizadas para garantir padrões de código e de vers
 - [Commitizen](https://github.com/commitizen/cz-cli)
 
 ## ESLint
----
+
 O padrão de código é garantido pelo **ESLint**, junto de plugins extendidos e regras personalizadas. A configuração completa pode ser encontrada em `.eslintrc`.
 
 - **"eslint"**: Ferramenta principal de linting
@@ -178,7 +178,6 @@ As seguintes regras foram incluídas no projeto:
 ```
 
 ## Husky, Commitlint e Commitizen
----
 
 Para configuração de commits, foi usado o Husky para usar o conceito de _hooks_, com ele é possível capturar eventos do projeto como `pre-push` e `commit`.
 
@@ -194,14 +193,17 @@ yarn add --dev husky
 # npm install --save-dev husky
 ```
 
-Com isso feito, e o processo de _linting_ já configurado, é possível adicionar um _hook_ para o cenário `pre-push` (antes de executar um `git push`). É necessário adicionar o seguinte conteúdo no `package.json`:
+A instalação do Husky segue com um _script_ especial para o setup da ferramenta:
 
-```json
-// package.json
+```bash
+npm set-script prepare "husky install"
+npm run prepare
+```
 
-"husky": {
-  "pre-push": "yarn lint"
-},
+Com isso feito, e o processo de _linting_ já configurado, é possível adicionar um _hook_ para o cenário `pre-push` (antes de executar um `git push`). É necessário rodar o seguinte comando:
+
+```bash
+npx husky add .husky/pre-push "yarn lint"
 ```
 
 O que significa que quando o _hook_ de `pre-push` for acionado, será executado `yarn lint`, para garantir que não está sendo subido nenhum código com problemas de _linting_.
@@ -252,8 +254,5 @@ echo "module.exports = {extends: ['@commitlint/config-conventional']}" > commitl
 E com o lado do Commitlint configurado, é necessário apenas configurar o _hook_ no Husky:
 
 ```bash
-"husky": {
-  "pre-push": "yarn lint",
-  "commit-msg": "commitlint -E HUSKY_GIT_PARAMS" # linha adicionada
-},
+npx husky add .husky/commit-msg "yarn commitlint --edit $1"
 ```
